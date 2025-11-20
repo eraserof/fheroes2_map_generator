@@ -110,6 +110,19 @@ namespace
         }
         return fheroes2::GameMode::EDITOR_NEW_MAP;
     }
+
+    fheroes2::GameMode editRandomMapFromScratch( const Maps::MapSize & mapSize )
+    {
+        fheroes2::fadeOutDisplay();
+        Game::setDisplayFadeIn();
+
+        Interface::EditorInterface & editorInterface = Interface::EditorInterface::Get();
+        if ( editorInterface.generateNewMap( mapSize, true ) ) {
+            // Lets build the map here?
+            return editorInterface.startEdit();
+        }
+        return fheroes2::GameMode::EDITOR_NEW_MAP;
+    }
 }
 
 namespace Editor
@@ -181,6 +194,9 @@ namespace Editor
             mapSizeButtons.disable();
             buttonBack.disable();
 
+            //buttonScratchMap.draw();
+            //buttonRandomMap.draw();
+
             buttonMainMenu.draw();
             buttonMainMenu.drawShadow( display );
         }
@@ -213,10 +229,12 @@ namespace Editor
 
                     emptyDialog.restore();
                     // TODO: Change to mapCreationModeButtons when Random map generator has been implemented.
-                    mapSizeButtons.enable();
-                    mapSizeButtons.draw();
-                    mapSizeButtons.drawShadows( display );
-
+                    //mapSizeButtons.enable();
+                    //mapSizeButtons.draw();
+                    //mapSizeButtons.drawShadows( display );
+                    mapCreationModeButtons.enable();
+                    mapCreationModeButtons.draw();
+                    mapCreationModeButtons.drawShadows( display );
                     buttonBack.enable();
                     buttonBack.draw();
                     buttonBack.drawShadow( display );
@@ -224,7 +242,8 @@ namespace Editor
                     display.render( background.activeArea() );
 
                     // TODO: Change to outputEditorNewMapMenuInTextSupportMode() when Random map generator has been implemented.
-                    outputEditorMapSizeMenuInTextSupportMode();
+                    //outputEditorMapSizeMenuInTextSupportMode();
+                    outputEditorNewMapMenuInTextSupportMode();
 
                     continue;
                 }
@@ -252,7 +271,7 @@ namespace Editor
                 buttonBack.drawOnState( le.isMouseLeftButtonPressedAndHeldInArea( buttonBack.area() ) );
 
                 // TODO: Remove this call once random map generator has been added. This serves only to silence clang check for unused functions.
-                outputEditorNewMapMenuInTextSupportMode();
+                //outputEditorNewMapMenuInTextSupportMode();
 
                 if ( le.MouseClickLeft( buttonScratchMap.area() ) || Game::HotKeyPressEvent( Game::HotKeyEvent::EDITOR_FROM_SCRATCH_MAP_MENU ) ) {
                     mapCreationModeButtons.disable();
@@ -264,6 +283,17 @@ namespace Editor
 
                     display.render( background.activeArea() );
 
+                    outputEditorMapSizeMenuInTextSupportMode();
+                }
+                else if ( le.MouseClickLeft( buttonRandomMap.area() ) || Game::HotKeyPressEvent( Game::HotKeyEvent::EDITOR_RANDOM_MAP_MENU ) ) {
+                    mapCreationModeButtons.disable();
+                    emptyDialog.restore();
+
+                    mapSizeButtons.enable();
+                    mapSizeButtons.draw();
+                    mapSizeButtons.drawShadows( display );
+
+                    display.render( background.activeArea() );
                     outputEditorMapSizeMenuInTextSupportMode();
                 }
 
@@ -286,7 +316,7 @@ namespace Editor
                 // Loop through all map size buttons.
                 for ( size_t i = 0; i < mapSizeCount; ++i ) {
                     if ( le.MouseClickLeft( mapSizeButtons.button( i ).area() ) || Game::HotKeyPressEvent( mapSizeHotkeys[i] ) ) {
-                        return editNewMapFromScratch( mapSizes[i] );
+                        return editRandomMapFromScratch( mapSizes[i] );
                     }
 
                     if ( le.isMouseRightButtonPressedInArea( mapSizeButtons.button( i ).area() ) ) {

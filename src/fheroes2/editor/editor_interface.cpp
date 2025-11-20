@@ -90,6 +90,7 @@
 #include "view_world.h"
 #include "world.h"
 #include "world_object_uid.h"
+#include <rand.h>
 
 namespace fheroes2
 {
@@ -928,6 +929,10 @@ namespace Interface
     {
         static EditorInterface editorInterface;
         return editorInterface;
+    }
+
+    bool generateRandomMap() {
+        return false;
     }
 
     fheroes2::GameMode EditorInterface::startEdit()
@@ -2194,7 +2199,7 @@ namespace Interface
         return false;
     }
 
-    bool EditorInterface::generateNewMap( const int32_t mapWidth )
+    bool EditorInterface::generateNewMap( const int32_t mapWidth, bool isRandomMap )
     {
         if ( mapWidth <= 0 ) {
             return false;
@@ -2228,8 +2233,45 @@ namespace Interface
         for ( int32_t i = 0; i < tilesCount; ++i ) {
             world.getTile( i ).setIndex( i );
         }
+        int seeds[10];
+        int mapArray[144 * 144];
 
-        Maps::setTerrainOnTiles( _mapFormat, 0, tilesCount - 1, Maps::Ground::WATER );
+
+        if ( isRandomMap ) {
+            // Generate the seeds
+            for ( int i = 0; i < 10; i++ ) {
+                int x = Rand::Get( 0, mapWidth );
+                int y = Rand::Get( 0, mapWidth );
+                seeds[i] = x * y;
+                // to go from point to x, y::
+                // y = position / mapWidth
+                // x = position % mapWidth
+            }
+            for ( int point = 0; point < tilesCount; point++ ) {
+                int closest = 0;
+                int minDist = tilesCount + 1;
+                int point_x = point / mapWidth;
+                int point_y = point % mapWidth;
+                for ( int i = 0; i < 10; i++ ) {
+                    int seed_x = seeds[i] / mapWidth;
+                    int seed_y = seeds[i] % mapWidth;
+                    int dx = seed_x - point_x;
+                    int dy = seed_y - point_y;
+                    int dist = dx * dx + dy * dy;
+                    if ( dist < minDist ) {
+                        minDist = dist;
+                        closest = i;
+                    }
+                }
+                
+                mapArray[point] = closest; // Assign pixel/tile to that region
+            }
+        }
+        else {
+            Maps::setTerrainOnTiles( _mapFormat, 0, tilesCount - 1, Maps::Ground::WATER );
+
+        }
+
 
         Maps::resetObjectUID();
 

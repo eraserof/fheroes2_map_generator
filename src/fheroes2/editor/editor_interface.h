@@ -93,7 +93,7 @@ namespace Interface
             _cursorUpdater = cursorUpdater;
         }
 
-        bool generateNewMap( const int32_t size );
+        bool generateNewMap( const int32_t size, bool isRandomMap = false );
 
         bool loadMap( const std::string & filePath );
 
