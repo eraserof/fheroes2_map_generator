@@ -188,7 +188,7 @@ void Game::mainGameLoop( bool isFirstGameRun, bool isProbablyDemoVersion )
             result = Editor::menuMain( false );
             break;
         case fheroes2::GameMode::EDITOR_NEW_MAP:
-            result = Editor::menuMain( true );
+            result = Editor::menuMain( false );
             break;
         case fheroes2::GameMode::EDITOR_LOAD_MAP:
             result = Editor::menuLoadMap();
